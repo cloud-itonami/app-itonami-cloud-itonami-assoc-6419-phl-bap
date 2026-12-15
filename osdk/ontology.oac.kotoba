@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-assoc-6419-phl-bap
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.bapindustryrulecatalog.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-6419-phl-bap")
+  (:iri-base "https://itonami.cloud/ns/bap-industry-rule-catalog#")
+
+  (class :bap-industry-rule-catalog/BapRegulatoryRule
+    (:extends [:kotoba/Resource])
+    (:implements [:bap-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :bap-industry-rule-catalog/entityId)
+    (:required [:bap-industry-rule-catalog/entityId :bap-industry-rule-catalog/ruleCode :bap-industry-rule-catalog/ruleTitle :bap-industry-rule-catalog/ruleCategory :bap-industry-rule-catalog/effectiveDate :bap-industry-rule-catalog/isMandatory :bap-industry-rule-catalog/revisionCount])
+    (:invariant "A BapRegulatoryRule cannot exist without at least one BapGovernanceBody linked via governanceBodyOverseesRule.")
+    (:meaning "Establishes that only BapGovernanceBody instances may issue or amend BapRegulatoryRule records."))
+
+  (class :bap-industry-rule-catalog/BapMemberBank
+    (:extends [:kotoba/Resource])
+    (:implements [:bap-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :bap-industry-rule-catalog/entityId)
+    (:required [:bap-industry-rule-catalog/entityId :bap-industry-rule-catalog/bankName :bap-industry-rule-catalog/membershipTier :bap-industry-rule-catalog/registrationDate :bap-industry-rule-catalog/complianceScore :bap-industry-rule-catalog/isActive])
+    (:invariant "An obligation with isVerified=true must have obligationStatus equal to compliant.")
+    (:meaning "Enforces the state machine for ComplianceObligation transitions from pending through compliant or non-compliant."))
+
+  (class :bap-industry-rule-catalog/ComplianceObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:bap-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :bap-industry-rule-catalog/entityId)
+    (:required [:bap-industry-rule-catalog/entityId :bap-industry-rule-catalog/obligationStatus :bap-industry-rule-catalog/dueDate :bap-industry-rule-catalog/evidenceUrl :bap-industry-rule-catalog/penaltyAmount :bap-industry-rule-catalog/isVerified])
+    (:invariant "A ComplianceObligation cannot reference a BapMemberBank where isActive=false.")
+    (:meaning "Guarantees that only active member banks can be linked to new compliance obligations."))
+
+  (class :bap-industry-rule-catalog/BapGovernanceBody
+    (:extends [:kotoba/Resource])
+    (:implements [:bap-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :bap-industry-rule-catalog/entityId)
+    (:required [:bap-industry-rule-catalog/entityId :bap-industry-rule-catalog/bodyName :bap-industry-rule-catalog/jurisdictionScope :bap-industry-rule-catalog/foundedDate :bap-industry-rule-catalog/memberCount :bap-industry-rule-catalog/isActive])
+    (:invariant "After creation, a RegulatoryHistoryEntry's eventDate and eventType fields must never be modified.")
+    (:meaning "Ensures RegulatoryHistoryEntry records are append-only once created."))
+
+  (class :bap-industry-rule-catalog/RegulatoryHistoryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:bap-industry-rule-catalog/DomainGovernedArtifact])
+    (:primary-key :bap-industry-rule-catalog/entityId)
+    (:required [:bap-industry-rule-catalog/entityId :bap-industry-rule-catalog/eventDate :bap-industry-rule-catalog/eventType :bap-industry-rule-catalog/affectedRuleCode :bap-industry-rule-catalog/summaryText :bap-industry-rule-catalog/isSignificant])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A historical record of rule changes, amendments, or enforcement actions within BAP."))
+
+  (relation :bap-industry-rule-catalog/memberBankObligations
+    (:from :bap-industry-rule-catalog/BapMemberBank)
+    (:to :bap-industry-rule-catalog/ComplianceObligation)
+    (:foreign-key :bap-industry-rule-catalog/entityId))
+
+  (relation :bap-industry-rule-catalog/obligationForRule
+    (:from :bap-industry-rule-catalog/ComplianceObligation)
+    (:to :bap-industry-rule-catalog/BapRegulatoryRule)
+    (:foreign-key :bap-industry-rule-catalog/entityId))
+
+  (relation :bap-industry-rule-catalog/governanceBodyOverseesRule
+    (:from :bap-industry-rule-catalog/BapGovernanceBody)
+    (:to :bap-industry-rule-catalog/BapRegulatoryRule)
+    (:foreign-key :bap-industry-rule-catalog/entityId))
+
+  (relation :bap-industry-rule-catalog/ruleHistoryEntries
+    (:from :bap-industry-rule-catalog/BapRegulatoryRule)
+    (:to :bap-industry-rule-catalog/RegulatoryHistoryEntry)
+    (:foreign-key :bap-industry-rule-catalog/entityId))
+
+  (relation :bap-industry-rule-catalog/governanceBodyEnforcesObligation
+    (:from :bap-industry-rule-catalog/BapGovernanceBody)
+    (:to :bap-industry-rule-catalog/ComplianceObligation)
+    (:foreign-key :bap-industry-rule-catalog/entityId))
+
+  (action :bap-industry-rule-catalog/register-member-bank
+    (:target :bap-industry-rule-catalog/BapMemberBank)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new BAP member bank record with initial membership tier and registration date."))
+
+  (action :bap-industry-rule-catalog/update-obligation-status
+    (:target :bap-industry-rule-catalog/ComplianceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Change the status of a compliance obligation and optionally attach evidence documentation."))
+
+  (action :bap-industry-rule-catalog/issue-regulatory-rule
+    (:target :bap-industry-rule-catalog/BapRegulatoryRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publish a new BAP regulatory rule or circular with effective date and category."))
+
+  (action :bap-industry-rule-catalog/record-enforcement-action
+    (:target :bap-industry-rule-catalog/RegulatoryHistoryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log an enforcement action or penalty against a member bank for rule non-compliance."))
+
+  (action :bap-industry-rule-catalog/verify-compliance-evidence
+    (:target :bap-industry-rule-catalog/ComplianceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a compliance obligation as independently verified by a governance body."))
+
+)
