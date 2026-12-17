@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,268 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objBapRegulatoryRule = defineObject({
-  apiName: "BapRegulatoryRule",
-  displayName: "BAP Regulatory Rule",
-  pluralDisplayName: "BAP Regulatory Rules",
-  description: "A self-regulatory rule or circular issued by the Bankers Association of the Philippines governing member banking institutions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objAssoc6419PhlBapSchemeEntry = defineObject({
+  apiName: "Assoc6419PhlBapSchemeEntry",
+  displayName: "ASSOC-6419-PHL-BAP Scheme Entry",
+  pluralDisplayName: "ASSOC-6419-PHL-BAP Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ASSOC-6419-PHL-BAP).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    ruleCode: str(),
-    ruleTitle: str(),
-    ruleCategory: str(),
-    effectiveDate: ts(),
-    isMandatory: bool(),
-    revisionCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objBapMemberBank = defineObject({
-  apiName: "BapMemberBank",
-  displayName: "BAP Member Bank",
-  pluralDisplayName: "BAP Member Banks",
-  description: "A banking institution that is a member of the Bankers Association of the Philippines.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc6419PhlBapConceptNode = defineObject({
+  apiName: "Assoc6419PhlBapConceptNode",
+  displayName: "ASSOC-6419-PHL-BAP Concept Node",
+  pluralDisplayName: "ASSOC-6419-PHL-BAP Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    bankName: str(),
-    membershipTier: str(),
-    registrationDate: ts(),
-    complianceScore: dbl(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objComplianceObligation = defineObject({
-  apiName: "ComplianceObligation",
-  displayName: "Compliance Obligation",
-  pluralDisplayName: "Compliance Obligations",
-  description: "A specific obligation linking a member bank to a regulatory rule requiring adherence.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc6419PhlBapCrosswalkEdge = defineObject({
+  apiName: "Assoc6419PhlBapCrosswalkEdge",
+  displayName: "ASSOC-6419-PHL-BAP Crosswalk Edge",
+  pluralDisplayName: "ASSOC-6419-PHL-BAP Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ASSOC-6419-PHL-BAP concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    obligationStatus: str(),
-    dueDate: ts(),
-    evidenceUrl: str(),
-    penaltyAmount: dbl(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objBapGovernanceBody = defineObject({
-  apiName: "BapGovernanceBody",
-  displayName: "BAP Governance Body",
-  pluralDisplayName: "BAP Governance Bodys",
-  description: "An internal committee or board within BAP responsible for rule-making, oversight, or enforcement.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objAssoc6419PhlBapReceipt = defineObject({
+  apiName: "Assoc6419PhlBapReceipt",
+  displayName: "ASSOC-6419-PHL-BAP Yataverse Receipt",
+  pluralDisplayName: "ASSOC-6419-PHL-BAP Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ASSOC-6419-PHL-BAP.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    bodyName: str(),
-    jurisdictionScope: str(),
-    foundedDate: ts(),
-    memberCount: int(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objRegulatoryHistoryEntry = defineObject({
-  apiName: "RegulatoryHistoryEntry",
-  displayName: "Regulatory History Entry",
-  pluralDisplayName: "Regulatory History Entrys",
-  description: "A historical record of rule changes, amendments, or enforcement actions within BAP.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    eventDate: ts(),
-    eventType: str(),
-    affectedRuleCode: str(),
-    summaryText: str(),
-    isSignificant: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkMemberBankObligations = defineLink({
-  apiName: "memberBankObligations",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objBapMemberBank,
+    object: objAssoc6419PhlBapSchemeEntry,
     metadata: {
-      apiName: "obligations",
-      displayName: "obligations",
-      pluralDisplayName: "obligations",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objComplianceObligation,
+    object: objAssoc6419PhlBapConceptNode,
     metadata: {
-      apiName: "memberBank",
-      displayName: "memberBank",
-      pluralDisplayName: "memberBank",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkObligationForRule = defineLink({
-  apiName: "obligationForRule",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objComplianceObligation,
+    object: objAssoc6419PhlBapConceptNode,
     metadata: {
-      apiName: "rules",
-      displayName: "rules",
-      pluralDisplayName: "rules",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objBapRegulatoryRule,
+    object: objAssoc6419PhlBapCrosswalkEdge,
     metadata: {
-      apiName: "obligation",
-      displayName: "obligation",
-      pluralDisplayName: "obligation",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkGovernanceBodyOverseesRule = defineLink({
-  apiName: "governanceBodyOverseesRule",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objBapGovernanceBody,
+    object: objAssoc6419PhlBapSchemeEntry,
     metadata: {
-      apiName: "overseenRules",
-      displayName: "overseenRules",
-      pluralDisplayName: "overseenRules",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objBapRegulatoryRule,
+    object: objAssoc6419PhlBapReceipt,
     metadata: {
-      apiName: "governanceBody",
-      displayName: "governanceBody",
-      pluralDisplayName: "governanceBody",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkRuleHistoryEntries = defineLink({
-  apiName: "ruleHistoryEntries",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "assoc6419PhlBapToRepositoryAnchor",
   one: {
-    object: objBapRegulatoryRule,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "historyEntries",
-      displayName: "historyEntries",
-      pluralDisplayName: "historyEntries",
+      apiName: "assoc6419PhlBapGovernedRecords",
+      displayName: "assoc6419PhlBapGovernedRecords",
+      pluralDisplayName: "assoc6419PhlBapGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatoryHistoryEntry,
+    object: objAssoc6419PhlBapSchemeEntry,
     metadata: {
-      apiName: "rule",
-      displayName: "rule",
-      pluralDisplayName: "rule",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkGovernanceBodyEnforcesObligation = defineLink({
-  apiName: "governanceBodyEnforcesObligation",
+export const linkToCanonicalParent = defineLink({
+  apiName: "assoc6419PhlBapToCanonicalParent",
   one: {
-    object: objBapGovernanceBody,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "enforcedObligations",
-      displayName: "enforcedObligations",
-      pluralDisplayName: "enforcedObligations",
+      apiName: "assoc6419PhlBapSchemeItems",
+      displayName: "assoc6419PhlBapSchemeItems",
+      pluralDisplayName: "assoc6419PhlBapSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objComplianceObligation,
+    object: objAssoc6419PhlBapSchemeEntry,
     metadata: {
-      apiName: "governanceBody",
-      displayName: "governanceBody",
-      pluralDisplayName: "governanceBody",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRegisterMemberBank = defineCreateObjectAction({
-  objectType: objBapMemberBank,
-  apiName: "register-member-bank",
-  displayName: "Register Member Bank",
-  description: "Create a new BAP member bank record with initial membership tier and registration date.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objAssoc6419PhlBapSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ASSOC-6419-PHL-BAP scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    bankName: reqStr(),
-    membershipTier: reqStr(),
-    registrationDate: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -299,17 +363,17 @@ export const actionRegisterMemberBank = defineCreateObjectAction({
   },
 });
 
-export const actionUpdateObligationStatus = defineCreateObjectAction({
-  objectType: objComplianceObligation,
-  apiName: "update-obligation-status",
-  displayName: "Update Obligation Status",
-  description: "Change the status of a compliance obligation and optionally attach evidence documentation.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objAssoc6419PhlBapConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ASSOC-6419-PHL-BAP concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    obligationStatus: reqStr(),
-    dueDate: reqTs(),
-    evidenceUrl: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -318,55 +382,17 @@ export const actionUpdateObligationStatus = defineCreateObjectAction({
   },
 });
 
-export const actionIssueRegulatoryRule = defineCreateObjectAction({
-  objectType: objBapRegulatoryRule,
-  apiName: "issue-regulatory-rule",
-  displayName: "Issue Regulatory Rule",
-  description: "Publish a new BAP regulatory rule or circular with effective date and category.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objAssoc6419PhlBapCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ASSOC-6419-PHL-BAP.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    ruleCode: reqStr(),
-    ruleTitle: reqStr(),
-    ruleCategory: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordEnforcementAction = defineCreateObjectAction({
-  objectType: objRegulatoryHistoryEntry,
-  apiName: "record-enforcement-action",
-  displayName: "Record Enforcement Action",
-  description: "Log an enforcement action or penalty against a member bank for rule non-compliance.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    eventDate: reqTs(),
-    eventType: reqStr(),
-    affectedRuleCode: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyComplianceEvidence = defineCreateObjectAction({
-  objectType: objComplianceObligation,
-  apiName: "verify-compliance-evidence",
-  displayName: "Verify Compliance Evidence",
-  description: "Mark a compliance obligation as independently verified by a governance body.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    obligationStatus: reqStr(),
-    dueDate: reqTs(),
-    evidenceUrl: reqStr(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

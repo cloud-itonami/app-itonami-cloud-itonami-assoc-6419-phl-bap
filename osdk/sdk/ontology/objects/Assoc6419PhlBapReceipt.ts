@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ComplianceObligation } from './ComplianceObligation.js';
-import type { BapGovernanceBody } from './BapGovernanceBody.js';
-import type { RegulatoryHistoryEntry } from './RegulatoryHistoryEntry.js';
+import type { Assoc6419PhlBapSchemeEntry } from './Assoc6419PhlBapSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace BapRegulatoryRule {
+export namespace Assoc6419PhlBapReceipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effectiveDate'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isMandatory'
-    | 'revisionCount'
-    | 'ruleCategory'
-    | 'ruleCode'
-    | 'ruleTitle'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly governanceBody: $SingleLinkAccessor<BapGovernanceBody>;
-    readonly historyEntries: RegulatoryHistoryEntry.ObjectSet;
-    readonly obligation: $SingleLinkAccessor<ComplianceObligation>;
+    readonly schemeEntry: $SingleLinkAccessor<Assoc6419PhlBapSchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,21 +52,9 @@ export namespace BapRegulatoryRule {
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveDate'
-     */
-    readonly effectiveDate: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -79,33 +70,39 @@ export namespace BapRegulatoryRule {
     /**
      *   property status: active
      *
-     *   display name: 'IsMandatory'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isMandatory: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RevisionCount'
+     *   display name: 'ReceiptId'
      */
-    readonly revisionCount: $PropType['integer'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RuleCategory'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly ruleCategory: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleCode'
+     *   display name: 'RootCid'
      */
-    readonly ruleCode: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuleTitle'
+     *   display name: 'SchemeEntryId'
      */
-    readonly ruleTitle: $PropType['string'] | undefined;
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -118,38 +115,44 @@ export namespace BapRegulatoryRule {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<BapRegulatoryRule, BapRegulatoryRule.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Assoc6419PhlBapReceipt, Assoc6419PhlBapReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof BapRegulatoryRule.Props = keyof BapRegulatoryRule.Props,
-  > = $Osdk.Instance<BapRegulatoryRule, OPTIONS, K>;
+    K extends keyof Assoc6419PhlBapReceipt.Props = keyof Assoc6419PhlBapReceipt.Props,
+  > = $Osdk.Instance<Assoc6419PhlBapReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof BapRegulatoryRule.Props = keyof BapRegulatoryRule.Props,
+    K extends keyof Assoc6419PhlBapReceipt.Props = keyof Assoc6419PhlBapReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface BapRegulatoryRule extends $ObjectTypeDefinition {
+export interface Assoc6419PhlBapReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'BapRegulatoryRule';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Assoc6419PhlBapReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: BapRegulatoryRule.ObjectSet;
-    props: BapRegulatoryRule.Props;
-    linksType: BapRegulatoryRule.Links;
-    strictProps: BapRegulatoryRule.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'BapRegulatoryRule';
-    description: 'A self-regulatory rule or circular issued by the Bankers Association of the Philippines governing member banking institutions.';
-    displayName: 'BAP Regulatory Rule';
+    objectSet: Assoc6419PhlBapReceipt.ObjectSet;
+    props: Assoc6419PhlBapReceipt.Props;
+    linksType: Assoc6419PhlBapReceipt.Links;
+    strictProps: Assoc6419PhlBapReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Assoc6419PhlBapReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ASSOC-6419-PHL-BAP.';
+    displayName: 'ASSOC-6419-PHL-BAP Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,20 +160,24 @@ export interface BapRegulatoryRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governanceBody: $ObjectMetadata.Link<BapGovernanceBody, false>;
-      historyEntries: $ObjectMetadata.Link<RegulatoryHistoryEntry, true>;
-      obligation: $ObjectMetadata.Link<ComplianceObligation, false>;
+      schemeEntry: $ObjectMetadata.Link<Assoc6419PhlBapSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,21 +187,9 @@ export interface BapRegulatoryRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveDate'
-       */
-      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,33 +205,39 @@ export interface BapRegulatoryRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsMandatory'
+       *   display name: 'OntologyVerificationState'
        */
-      isMandatory: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RevisionCount'
+       *   display name: 'ReceiptId'
        */
-      revisionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleCategory'
+       *   display name: 'RepositoryAnchorId'
        */
-      ruleCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleCode'
+       *   display name: 'RootCid'
        */
-      ruleCode: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuleTitle'
+       *   display name: 'SchemeEntryId'
        */
-      ruleTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,22 +250,28 @@ export interface BapRegulatoryRule extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.BapRegulatoryRule';
+    rid: 'ri.Assoc6419PhlBapReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const BapRegulatoryRule = {
+export const Assoc6419PhlBapReceipt = {
   type: 'object',
-  apiName: 'BapRegulatoryRule',
+  apiName: 'Assoc6419PhlBapReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.BapRegulatoryRule',
+    rid: 'ri.Assoc6419PhlBapReceipt',
   },
-} satisfies BapRegulatoryRule & { internalDoNotUseMetadata: { rid: string } } as BapRegulatoryRule;
+} satisfies Assoc6419PhlBapReceipt & { internalDoNotUseMetadata: { rid: string } } as Assoc6419PhlBapReceipt;
